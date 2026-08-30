@@ -225,7 +225,7 @@ class TestProminentGroup:
         k = 2
         b, g = nx.prominent_group(G, k, normalized=True, endpoints=True)
         b_answer, g_answer = 1.7, [2, 5]
-        assert b == b_answer and g == g_answer
+        assert b == pytest.approx(b_answer) and g == g_answer
 
     def test_prominent_group_disconnected_graph(self):
         """
@@ -270,7 +270,17 @@ class TestProminentGroup:
         k = 2
         b, g = nx.prominent_group(G, k, normalized=True, endpoints=True, greedy=True)
         b_answer, g_answer = 1.7, [6, 3]
-        assert b == b_answer and g == g_answer
+        assert b == pytest.approx(b_answer) and g == g_answer
+
+    def test_prominent_group_small_score(self):
+        """
+        Group betweenness centrality of the returned group, when it is small
+        """
+        G = nx.complete_multipartite_graph(*([2] * 8))
+        k = 1
+        b, g = nx.prominent_group(G, k)
+        b_answer = nx.group_betweenness_centrality(G, g)
+        assert b > 0 and b == pytest.approx(b_answer)
 
 
 class TestGroupClosenessCentrality:
