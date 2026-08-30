@@ -81,7 +81,7 @@ def non_randomness(G, k=None, weight="weight"):
     >>> G1.add_edges_from([(0, 1), (1, 2), (1, 3), (3, 4)])
     >>> G2.add_edges_from([(0, 1), (1, 3), (1, 2), (3, 4)])
     >>> [round(r, 6) for r in nx.non_randomness(G1)]
-    [-1.847759, -5.842437]
+    [1.847759, -0.508416]
     >>> [round(r, 6) for r in nx.non_randomness(G2)]
     Traceback (most recent call last):
      ...
@@ -92,7 +92,7 @@ def non_randomness(G, k=None, weight="weight"):
     This can be resolved by specifying the number of communities `k`:
 
     >>> [round(r, 6) for r in nx.non_randomness(G2, k=1)]
-    [-1.847759, -5.842437]
+    [1.847759, -0.508416]
 
     Notes
     -----
@@ -145,9 +145,9 @@ def non_randomness(G, k=None, weight="weight"):
         )
         raise ValueError(err)
 
-    # eq. 4.4
-    eigenvalues = np.linalg.eigvals(nx.to_numpy_array(G, weight=weight))
-    nr = float(np.real(np.sum(eigenvalues[:k])))
+    # eq. 4.4, the sum of the k largest eigenvalues; eigvalsh sorts ascending
+    eigenvalues = np.linalg.eigvalsh(nx.to_numpy_array(G, weight=weight))
+    nr = float(np.sum(eigenvalues[-k:]))
 
     # eq. 4.5
     nr_rd = (nr - ((n - 2 * k) * p + k)) / math.sqrt(2 * k * p * (1 - p))

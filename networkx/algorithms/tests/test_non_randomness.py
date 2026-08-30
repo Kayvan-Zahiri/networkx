@@ -8,9 +8,9 @@ np = pytest.importorskip("numpy")
 @pytest.mark.parametrize(
     "k, weight, expected",
     [
-        (None, None, 7.21),  # infers 3 communities
+        (None, None, 14.62),  # infers 3 communities
         (2, None, 11.7),
-        (None, "weight", 25.45),
+        (None, "weight", 48.44),
         (2, "weight", 38.8),
     ],
 )
@@ -19,6 +19,29 @@ def test_non_randomness(k, weight, expected):
     np.testing.assert_almost_equal(
         nx.non_randomness(G, k, weight)[0], expected, decimal=2
     )
+
+
+def test_largest_eigenvalues():
+    """`R_G` sums the `k` largest eigenvalues of the adjacency matrix.
+
+    The adjacency spectrum of this tree is +-1.847759, +-0.765367 and 0, so
+    with a single community `R_G` is its largest eigenvalue.
+    """
+    G = nx.Graph([(0, 1), (1, 2), (1, 3), (3, 4)])
+    np.testing.assert_almost_equal(nx.non_randomness(G, 1)[0], 1.847759, decimal=6)
+
+
+def test_node_order_invariance():
+    """`R_G` describes the structure of a graph, so the order in which the nodes
+    were added to it cannot change the result.
+    """
+    edges = [(0, 3), (0, 4), (1, 3), (2, 3), (2, 4)]
+    G, H = nx.Graph(), nx.Graph()
+    G.add_nodes_from([0, 1, 2, 3, 4])
+    H.add_nodes_from([0, 2, 1, 3, 4])
+    G.add_edges_from(edges)
+    H.add_edges_from(edges)
+    assert nx.non_randomness(G, 1) == pytest.approx(nx.non_randomness(H, 1))
 
 
 def test_non_connected():
